@@ -50,11 +50,30 @@ body {
   display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px;
   padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line);
 }
-.nav, .tools { display: flex; align-items: center; gap: 6px; }
-.tools { flex-wrap: wrap; }
-/* T117: os botões da barra em três blocos separados por um fio. */
-.tool-group { display: flex; align-items: center; gap: 6px; padding: 0 10px; border-left: 1px solid var(--line); }
-.tool-group:first-child { padding-left: 0; border-left: 0; }
+.nav { display: flex; align-items: center; gap: 6px; }
+/* Proposta 3 (aplicada): Exibir e tema na linha da busca; abaixo, três grupos: Texto, Estudo e Consultar. */
+.screen { display: flex; align-items: center; gap: 2px; }
+.tools { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.cluster { display: flex; align-items: center; gap: 6px; }
+.cluster.util { margin-left: auto; gap: 2px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); padding: 2px; gap: 2px; }
+.seg button { height: 30px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); padding: 0 8px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.seg button.sq { width: 32px; padding: 0; justify-content: center; }
+.seg button:hover { background: var(--accent-soft); color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+.seg button[aria-pressed="true"]::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.tools [hidden], .screen [hidden] { display: none !important; }
+.tools button, .screen button { font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+.screen button { height: 36px; border-color: transparent; background: transparent; color: var(--muted); }
+.screen button:hover { border-color: var(--line); color: var(--ink); }
+#theme { width: 36px; padding: 0; justify-content: center; }
+.tools .primary { background: var(--accent); border-color: var(--accent); color: var(--surface); padding: 0 14px; }
+.tools .primary:hover { filter: brightness(1.08); }
+.tools .secondary { color: var(--ink); background: var(--surface); }
+.tools .secondary svg { color: var(--accent); }
+.tools .ghost { border-color: transparent; background: transparent; color: var(--muted); }
+.tools .ghost:hover { border-color: var(--line); color: var(--ink); }
+.tools svg, .screen svg { display: block; width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
 /* Botão de tema: sol no claro, lua no escuro (segue o sistema quando não há escolha salva). */
 #theme svg, #view svg, #smaller svg, #larger svg { display: block; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -229,7 +248,7 @@ mark { background: var(--mark); color: inherit; border-radius: 2px; padding: 0 1
 .bridge .why { color: var(--muted); font-size: 11px; }
 
 /* Modo palavras (Strong) */
-#words[aria-pressed="true"], .tools button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+#words[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 #words { font-size: 12px; }
 .w { border-radius: 3px; cursor: pointer; }
 .w sub {
@@ -557,7 +576,7 @@ body.marks-off .v > sup::after { content: none; }
     transition: margin-top .2s ease; position: relative; z-index: 6;
   }
   body.bar-hidden .bar { margin-top: calc(-1 * var(--head-h)); }
-  .bar .search, .bar .tools { display: none; }
+  .bar .search, .bar .tools, .bar .screen { display: none; }
   .nav { flex: 1 1 auto; gap: 6px; }
   .nav #prev, .nav #next, .nav #book, .nav #chapter { display: none; }
   .passage-btn {

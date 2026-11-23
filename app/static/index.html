@@ -29,28 +29,36 @@
       <input id="q" type="search" placeholder="Buscar palavra ou ir para Jo 3:16" autocomplete="off"
              aria-label="Buscar ou ir para referência">
     </form>
-    <div class="tools">
-      <!-- T117: três blocos. Texto: tamanho, marcas e leitura; Estudo: o que se consulta e anota; Tela: exibir e tema. -->
-      <div class="tool-group" role="group" aria-label="Texto">
-        <button id="smaller" class="icon" aria-label="Diminuir fonte" title="Diminuir fonte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L8.5 5 14 19M5.4 14.2h6.2M16.5 9.5h5"/></svg></button>
-        <button id="larger" class="icon" aria-label="Aumentar fonte" title="Aumentar fonte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L8.5 5 14 19M5.4 14.2h6.2M16.5 9.5h5M19 7v5"/></svg></button>
-        <button id="marks" class="icon label" aria-pressed="true" title="Mostrar no texto os versículos com notas ou em estudos">Marcas</button>
-        <button id="select" class="icon label" aria-pressed="false" title="Selecionar versículos: toque no primeiro e no último (Esc sai)">Selecionar</button>
-        <button id="parallel" class="icon label" aria-pressed="false" title="Versões em paralelo (atalho: p)">Paralelo</button>
-        <button id="words" class="icon" aria-pressed="false" title="Palavras originais: clique em uma palavra para ver o termo grego ou hebraico" hidden>Strong</button>
+    <!-- Proposta 3 (aplicada): Exibir e tema na linha da busca; ferramentas em três grupos abaixo. -->
+    <div class="screen" role="group" aria-label="Tela">
+      <button id="view" aria-haspopup="dialog" title="Exibir: alternâncias do texto, atalhos e teclas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Exibir</button>
+      <button id="theme" class="sq" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro"><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+    </div>
+    <div class="tools" role="toolbar" aria-label="Ferramentas">
+      <div class="cluster" role="group" aria-label="Texto">
+        <div class="seg" role="group" aria-label="Tamanho da fonte">
+          <button id="smaller" class="sq" aria-label="Diminuir fonte" title="Diminuir fonte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L8.5 5 14 19M5.4 14.2h6.2M16.5 9.5h5"/></svg></button>
+          <button id="larger" class="sq" aria-label="Aumentar fonte" title="Aumentar fonte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19L8.5 5 14 19M5.4 14.2h6.2M16.5 9.5h5M19 7v5"/></svg></button>
+        </div>
+        <div class="seg" role="group" aria-label="Como o texto aparece">
+          <button id="parallel" aria-pressed="false" title="Versões em paralelo (atalho: p)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7v14H4zM13 5h7v14h-7z"/></svg>Paralelo</button>
+          <button id="words" aria-pressed="false" title="Palavras originais: clique em uma palavra para ver o termo grego ou hebraico" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 6c-2 0-3 2-4 6s-2 7-4 7-4-2-4-6 2-7 4-7 3 3 4 7 2 6 4 6"/></svg>Strong</button>
+          <button id="marks" aria-pressed="true" title="Mostrar no texto os versículos com notas ou em estudos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Marcas</button>
+          <button id="select" aria-pressed="false" title="Selecionar versículos: toque no primeiro e no último (Esc sai)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5H5v14h3M16 5h3v14h-3M9 12l2 2 4-4"/></svg>Selecionar</button>
+        </div>
       </div>
-      <div class="tool-group" role="group" aria-label="Estudo">
-        <button id="studies" class="icon label" title="Meus estudos">Estudos</button>
-        <button id="reading" class="icon label" title="Leitura de hoje: planos de capítulos, marcados como lidos">Leitura</button>
-        <button id="journal" class="icon label" title="Diário de estudo: reflexões com data, sem passagem">Diário</button>
-        <button id="memo" class="icon label" title="Memorização: versículos revisados com intervalos crescentes (SM-2)">Memorizar</button>
-        <button id="topics-notes" class="icon label" title="Notas por tópico: um assunto com notas de várias passagens (não é a busca por tema)">Tópicos</button>
-        <button id="topics" class="icon label" title="Pesquisar um tema na Bíblia">Buscar tema</button>
-        <button id="browse" class="icon label" title="Folhear dicionários e livros">Dicionários</button>
+
+      <div class="cluster" role="group" aria-label="Estudo">
+        <button id="studies" class="primary" title="Meus estudos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V6a2 2 0 0 1 2-2h13v13H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"/></svg>Estudos</button>
+        <button id="reading" class="secondary" title="Leitura de hoje: planos de capítulos, marcados como lidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg>Leitura</button>
+        <button id="memo" class="secondary" title="Memorização: versículos revisados com intervalos crescentes (SM-2)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3M18 3v4h-4M6 21v-4h4"/></svg>Memorizar</button>
+        <button id="journal" class="secondary" title="Diário de estudo: reflexões com data, sem passagem"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Diário</button>
+        <button id="topics-notes" class="secondary" title="Notas por tópico: um assunto com notas de várias passagens (não é a busca por tema)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="7.5" r="1.2"/></svg>Tópicos</button>
       </div>
-      <div class="tool-group" role="group" aria-label="Tela">
-        <button id="view" class="icon" aria-haspopup="dialog" aria-label="Exibir: opções de leitura" title="Exibir: paralelo, marcas, seleção, tema e atalhos, com as teclas"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
-        <button id="theme" class="icon" aria-label="Alternar tema claro e escuro" title="Alternar tema claro e escuro"><svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg></button>
+
+      <div class="cluster util" role="group" aria-label="Consultar">
+        <button id="topics" class="ghost" title="Pesquisar um tema na Bíblia"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>Buscar tema</button>
+        <button id="browse" class="ghost" title="Folhear dicionários e livros"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3zM21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg>Dicionários</button>
       </div>
     </div>
   </header>

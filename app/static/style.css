@@ -719,3 +719,7 @@ body.marks-off .v > sup::after { content: none; }
 .brow .n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .occ .used { color: var(--accent); font-weight: 600; font-size: 12px; }
 .occ mark { background: var(--bar, #d9c3a5); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+/* Créditos (T52) */
+.credit-list { padding-left: 18px; margin: 6px 0 12px; }
+.credit-list li { margin: 4px 0; font-size: 14px; }

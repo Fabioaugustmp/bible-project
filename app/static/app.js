@@ -2860,7 +2860,25 @@ function showView() {
       row("Buscar ou ir para uma referência", "/", () => $("#q").focus()),
       row("Conjuntos de referências", null, () => openRefSets().catch(refSetFail)),
       row("Mapa de estudo e linha do tempo", null, () => openStudyMap().catch(refSetFail)),
+      el("button", { class: "view-row", onclick: () => openCredits() }, el("span", {}, "Créditos e licenças")),
       row("Atalhos de teclado", "?", () => showShortcuts())));
+}
+
+// T52: créditos das fontes que estão na biblioteca. Lista só o que foi importado (state.modules),
+// com a licença de cada módulo ainda a conferir antes de publicar o texto.
+function openCredits() {
+  const sources = { esword: "e-Sword", theword: "The Word", mysword: "MySword" };
+  const group = (source) => (state.modules || []).filter((m) => m.source === source);
+  const list = (items) => el("ul", { class: "credit-list" }, items.map((m) => el("li", {},
+    el("b", {}, m.abbr || m.title), ` · ${m.title || ""}`,
+    m.author ? ` · ${m.author}` : "", ` · ${LANG_NAME[m.lang] || m.lang}`)));
+  const sections = Object.entries(sources).filter(([source]) => group(source).length).map(([source, name]) =>
+    section(name, group(source).length,
+      el("p", { class: "group-note" }, "Licença de cada módulo: a conferir antes de publicar o texto (T52)."),
+      list(group(source))));
+  openPanel("creditos", "Créditos e licenças",
+    el("p", {}, "Biblioteca Bíblica é um projeto pessoal, sem fins comerciais. Organiza o conteúdo de programas de estudo bíblico que o usuário já possui."),
+    sections);
 }
 
 function moveVerse(delta) {

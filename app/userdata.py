@@ -102,9 +102,11 @@ create table if not exists imports(
 """
 
 
-def connect():
-    USER_DB.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(USER_DB)
+def connect(path=None):
+    """Abre a base do usuário. F0 (D041, DESENHO-ACESSO): o caminho pode ser injetado; sem ele, usa USER_DB."""
+    path = Path(path) if path is not None else USER_DB
+    path.parent.mkdir(parents=True, exist_ok=True)
+    con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
     columns = [row[1] for row in con.execute("pragma table_info(notes)")]
@@ -117,6 +119,24 @@ def connect():
 
 def now():
     return time.strftime("%Y-%m-%dT%H:%M:%S")
+
+
+def backup_to(dest, path=None):
+    """F0: cópia consistente da base do usuário (API de backup do SQLite), em um arquivo novo."""
+    dest = Path(dest)
+    if dest.exists():
+        raise ValueError("o arquivo de destino já existe")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    src = connect(path)
+    try:
+        out = sqlite3.connect(dest)
+        try:
+            src.backup(out)
+        finally:
+            out.close()
+    finally:
+        src.close()
+    return dest
 
 
 def ref_of(data):

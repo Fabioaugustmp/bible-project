@@ -10,8 +10,10 @@ import mimetypes
 import os
 import re
 import secrets
+import shutil
 import socket
 import sqlite3
+import tempfile
 import time
 import urllib.error
 import urllib.request
@@ -815,11 +817,13 @@ class Handler(BaseHTTPRequestHandler):
             line = re.sub(r"([?&]t=)[^ &]*", r"\1***", fmt % args)
             super().log_message("%s", line)
 
-    def send(self, status, body: bytes, content_type: str):
+    def send(self, status, body: bytes, content_type: str, extra_headers=None):
         self.send_response(status)
         self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
+        for name, value in (extra_headers or {}).items():
+            self.send_header(name, value)
         self.end_headers()
         self.wfile.write(body)
 
@@ -868,6 +872,17 @@ class Handler(BaseHTTPRequestHandler):
                 con.close()
                 lib.close()
             return self.send(200, data, "application/vnd.openxmlformats-officedocument.wordprocessingml.document")
+        if action == "export.sqlite":   # F0 (DESENHO-ACESSO): cópia completa da base do usuário
+            tmp = Path(tempfile.mkdtemp()) / "user-export.db"
+            try:
+                userdata.backup_to(tmp)
+                data = tmp.read_bytes()
+            except (sqlite3.Error, ValueError) as error:
+                return self.send_json(500, {"error": str(error)})
+            finally:
+                shutil.rmtree(tmp.parent, ignore_errors=True)
+            return self.send(200, data, "application/vnd.sqlite3",
+                             extra_headers={"Content-Disposition": 'attachment; filename="user-export.db"'})
         handler = userdata.READ.get(action)
         if not handler:
             return self.send_json(404, {"error": "endpoint desconhecido"})

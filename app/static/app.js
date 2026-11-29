@@ -86,16 +86,49 @@ function highlighted(text) {
 const normalize = (text) =>
   text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[\s.]/g, "");
 
-// "Jo 3:16", "joão 3.16", "1 co 13", "salmos 23" -> {book, chapter, verse}
+// Nomes dos 66 livros em inglês (ordem canônica), para aceitar "John 3:16" e "Psalm 23".
+const EN_BOOKS = ["Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth",
+  "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther",
+  "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Solomon", "Isaiah", "Jeremiah", "Lamentations",
+  "Ezekiel", "Daniel", "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah",
+  "Haggai", "Zechariah", "Malachi", "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians",
+  "2 Corinthians", "Galatians", "Ephesians", "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians",
+  "1 Timothy", "2 Timothy", "Titus", "Philemon", "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John",
+  "3 John", "Jude", "Revelation"];
+// Abreviações comuns em inglês que não são prefixo do nome.
+const EN_ALIASES = { gen: 1, ex: 2, exod: 2, lev: 3, num: 4, deut: 5, dt: 5, josh: 6, judg: 7, ps: 19, psa: 19,
+  psalm: 19, prov: 20, eccl: 21, song: 22, isa: 23, jer: 24, lam: 25, ezek: 26, dan: 27, hos: 28, obad: 31,
+  jon: 32, mic: 33, nah: 34, hab: 35, zeph: 36, hag: 37, zech: 38, mal: 39, matt: 40, mt: 40, mk: 41, mrk: 41,
+  lk: 42, luk: 42, jn: 43, jhn: 43, rom: 45, rev: 66, phil: 50, phlm: 57, heb: 58, jas: 59 };
+
+function findEnglishBook(text) {
+  const key = normalize(text);
+  const alias = EN_ALIASES[key];
+  if (alias) return state.books.find((b) => b.book === alias) || null;
+  const index = EN_BOOKS.findIndex((name) => normalize(name) === key || (key.length >= 3 && normalize(name).startsWith(key)));
+  return index >= 0 ? state.books.find((b) => b.book === index + 1) || null : null;
+}
+
+// "G3056", "h430" -> código Strong; senão null.
+function parseStrong(input) {
+  const match = input.trim().match(/^([GgHh])\s*(\d{1,5})$/);
+  return match ? match[1].toUpperCase() + match[2] : null;
+}
+
+// "Jo 3:16", "joão 3.16", "1 co 13", "salmos 23", "John 3:16", "Psalm 23" -> {book, chapter, verse}
 function parseReference(input) {
   const match = input.trim().match(/^(\d?\s*[^\d\s][^\d]*?)\s*(\d+)(?:\s*[:.,]\s*(\d+))?$/);
   if (!match) return null;
   const typed = match[1].toLowerCase().replace(/[\s.]/g, "");
   const key = normalize(match[1]);
-  const book =
+  // Com uma versão em inglês aberta, "Jn" é João (e não Jonas, a abreviação portuguesa).
+  const openLang = (state.bibles || []).find((m) => m.id === state.module)?.lang;
+  const english = openLang === "eng" ? findEnglishBook(match[1]) : null;
+  const book = english ||
     state.books.find((b) => b.abbr.toLowerCase() === typed || b.name.toLowerCase().replace(/\s/g, "") === typed) ||
     state.books.find((b) => normalize(b.abbr) === key || normalize(b.name) === key) ||
-    (key.length >= 3 && state.books.find((b) => normalize(b.name).startsWith(key)));
+    (key.length >= 3 && state.books.find((b) => normalize(b.name).startsWith(key))) ||
+    findEnglishBook(match[1]);
   if (!book) return null;
   const chapter = Number(match[2]);
   if (chapter < 1 || chapter > book.chapters.length) return null;
@@ -217,7 +250,12 @@ async function render() {
 
   const text = $("#text");
   const hasWords = module.has_strongs === 1;
-  $("#words").hidden = !hasWords;
+  // Sem números Strong nesta versão, o botão fica visível mas desligado, com o motivo na dica (ganho 3).
+  $("#words").hidden = false;
+  $("#words").disabled = !hasWords;
+  $("#words").title = hasWords
+    ? "Palavras originais: clique em uma palavra para ver o termo grego ou hebraico"
+    : "Esta versão não tem números Strong. Abra a ARA1993+ ou a KJV para ver as palavras originais.";
   $("#words").setAttribute("aria-pressed", String(state.words && hasWords));
   $("#text").classList.toggle("words-on", state.words && hasWords);
   const sameChapter = shown.module === state.module && shown.book === state.book
@@ -1188,7 +1226,7 @@ async function showItem(kind, id) {
     el("div", { class: "item" },
       el("div", { class: "source" }, kindTag(itemType(kind, item.abbr)), el("b", {}, item.abbr), el("span", {}, item.title || ""), badge(item.lang)),
       el("div", { class: "t", lang: LANG[item.lang] || null }, linked(item.text, item.refs)),
-      el("div", { class: "origin" }, `Origem: ${item.origin_path} · ${item.origin_key}`)));
+      el("div", { class: "origin" }, `Chave no módulo: ${item.origin_key}`)));
 }
 
 // --- Palavra (Strong) --------------------------------------------------------------
@@ -1274,15 +1312,16 @@ async function showWord(strong, source = null, offset = 0, previous = null) {
   // Cartão do topo: palavra original, transliteração e sentido curto em português (ou inglês, se não houver).
   const glossPt = pt.slice(0, 3).map((item) => item.term).join(", ");
   const glossEn = en.slice(0, 3).map((item) => item.term).join(", ");
+  const openLang = (state.bibles || []).find((m) => m.id === state.module)?.lang;
+  const useEn = (openLang === "eng" && en.length > 0) || pt.length === 0;
   const card = el("div", { class: "wcard" },
     original ? el("div", { class: "wcard-orig", lang: LANG[data.original_lang] }, original) : null,
     translit ? el("div", { class: "wcard-tr" }, translit) : null,
+    // O cartão segue a versão aberta: com uma versão em inglês, mostra as traduções em inglês.
     el("div", { class: "wcard-gloss" },
-      el("div", { class: "label" }, pt.length ? "Significado em português" : "Traduções em inglês (sem léxico em português)"),
-      el("div", { class: "def", lang: pt.length ? "pt-BR" : "en" }, pt.length ? glossPt : glossEn),
-      el("div", { class: "src" }, pt.length
-        ? "Traduções mais frequentes com Strong. A definição do Strong-PT entra com T107."
-        : "Sem definição em português nesta base.")),
+      el("div", { class: "label" }, useEn ? "Traduções mais frequentes em inglês" : "Significado em português"),
+      el("div", { class: "def", lang: useEn ? "en" : "pt-BR" }, useEn ? glossEn : glossPt),
+      el("div", { class: "src" }, "Traduções mais frequentes com Strong.")),
     el("p", { class: "wcard-meta" }, `${data.total} versículos` +
       (data.original[0] && data.original[0].count ? ` · ${data.original[0].count} palavras no texto original` : "")));
 
@@ -1599,9 +1638,14 @@ function submitSearch(query) {
   if (!query) return;
   $("#q").value = query;
   const reference = parseReference(query);
+  const strong = reference ? null : parseStrong(query);
   if (reference) {
     if (isPhone() && (panelMode === "buscar" || panelMode === "search")) closePanel();
     go(reference);
+  } else if (strong) {
+    // G3056 ou H430: abre o painel do número Strong direto (T123, "Nada encontrado" antes).
+    if (isPhone() && (panelMode === "buscar" || panelMode === "search")) closePanel();
+    showWord(strong);
   } else {
     // Celular: a busca por sentido pode levar alguns segundos; mostra que está em andamento.
     if (isPhone() && (panelMode === "buscar" || panelMode === "search")) {
@@ -2040,7 +2084,9 @@ async function init() {
     const query = $("#q").value.trim();
     if (!query) return;
     const reference = parseReference(query);
+    const strong = reference ? null : parseStrong(query);
     if (reference) go(reference);
+    else if (strong) showWord(strong);
     else { addRecentSearch(query); showSearch(query); }
   });
   $("#text").addEventListener("keydown", (e) => {

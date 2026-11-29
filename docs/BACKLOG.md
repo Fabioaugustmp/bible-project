@@ -775,7 +775,12 @@ média, baixa.
   próprio (decisão do usuário): **Texto** (A−, A+, Marcas, Selecionar, Paralelo,
   Strong), **Estudo** (Estudos, Leitura, Diário, Memorizar, Tópicos, Buscar tema,
   Dicionários) e **Tela** (Exibir e Claro/Escuro). Os botões A− e A+ e os de
-  Exibir e tema são só ícones, com nome acessível e dica. Separados por um fio. "Mapa" e
+  Exibir e tema são só ícones, com nome acessível e dica. Separados por um fio.
+  Depois, a proposta 3 (pedido do usuário, 2026-11-23): Exibir e tema sobem para a
+  linha da busca; abaixo, Texto (A−/A+ e Paralelo, Strong, Marcas, Selecionar em
+  controles segmentados), Estudo (Estudos principal; Leitura, Memorizar, Diário,
+  Tópicos) e Consultar (Buscar tema, Dicionários). Conferido em 1280 px (duas
+  linhas, sem rolagem horizontal) e 375 px (barras ocultas). "Mapa" e
   "Linha do tempo" continuam no menu "Exibir" (T93), sem renomear. Conferido em 800 px de largura (a barra quebra em duas linhas
   sem sobreposição) e em 375 px (barra oculta, sem rolagem horizontal).
 - **T118 — Estudo de palavra com dados inconsistentes.** A contagem de

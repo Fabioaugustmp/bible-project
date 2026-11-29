@@ -686,3 +686,13 @@ interface, não de dados.
 **Limites:** a página não confere licença. Cada módulo continua com a licença a conferir antes de publicar o texto. O Strong em português (SBB, T107) é de uso pessoal e local e não entra no site; não está importado. Módulos com licença restrita (como Berean e Mounce, citados em T108) não entram sem conferência.
 
 **Revê:** nada anterior. Complementa D034 (publicação com código de acesso).
+
+## D041 — Site público mantido com todos os módulos, acesso só pelo dono · 2026-11-29
+
+**Decisão:** o site biblia.famptech.com.br continua com todos os módulos da biblioteca, inclusive os de licença a conferir (NVI, ARA, NTLH e outros). O acesso é restrito ao dono, pelo código de acesso (D034); só ele tem as credenciais.
+
+**Motivo:** decisão do dono do projeto, depois de ver a pesquisa de licenças: NVI (Biblica), ARA e NTLH (SBB) têm avisos de direitos reservados, e não há licença clara para publicação em site.
+
+**Limites:** esta decisão vale enquanto o acesso for só do dono. Se o código for compartilhado com outras pessoas, ou o site for aberto ao público, a decisão deve ser revista antes (retirar os módulos sem licença clara ou obter autorização). A conferência de licença por módulo (T52) continua pendente, mas deixa de bloquear o uso atual.
+
+**Revê:** nada. Complementa D034 e D040.

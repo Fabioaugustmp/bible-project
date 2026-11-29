@@ -676,3 +676,13 @@ interface, não de dados.
 
 **Limites:** a ordem vale só para o painel Strong. Se o usuário preferir outra ordem, basta mudar a lista; os testes em `tests/test_mysword.py` acompanham a escolha.
 
+
+## D040 — Site público, uso pessoal e sem fins comerciais; página de créditos · 2026-11-29
+
+**Decisão:** o site será público (biblia.famptech.com.br). O projeto é pessoal e não comercial. A tela Exibir ganhou "Créditos e licenças", que lista as fontes da biblioteca a partir de `state.modules` (título, autor e idioma de cada módulo, agrupados por programa de origem).
+
+**Motivo:** a resposta à P1 (primeiro uso pessoal; se der certo, vira produto) fica mais específica: o projeto é público, mas não comercial. Isso destrava a T52 (créditos), que estava marcada como "a se público".
+
+**Limites:** a página não confere licença. Cada módulo continua com a licença a conferir antes de publicar o texto. O Strong em português (SBB, T107) é de uso pessoal e local e não entra no site; não está importado. Módulos com licença restrita (como Berean e Mounce, citados em T108) não entram sem conferência.
+
+**Revê:** nada anterior. Complementa D034 (publicação com código de acesso).

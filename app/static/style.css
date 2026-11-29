@@ -700,3 +700,22 @@ body.marks-off .v > sup::after { content: none; }
 .skip-link { position: absolute; left: 8px; top: -60px; z-index: 100; padding: 8px 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; text-decoration: none; }
 .skip-link:focus { top: 8px; }
 #text:focus { outline: none; }
+
+/* Painel da palavra (Strong): cartão do topo, barras proporcionais e ocorrências com destaque. */
+.wcard { padding: 4px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.wcard-orig { font: 600 1.9rem/1.2 var(--serif); }
+.wcard-tr { color: var(--muted); font-style: italic; font-size: 14px; }
+.wcard-gloss { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: var(--accent-soft); }
+.wcard-gloss .label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 600; }
+.wcard-gloss .def { font: 1.05rem/1.4 var(--serif); margin-top: 2px; }
+.wcard-gloss .src { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.wcard-meta { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+.bars { display: grid; gap: 6px; }
+.brow { display: grid; grid-template-columns: 110px 1fr 48px; align-items: center; gap: 10px; width: 100%; height: auto; padding: 4px 6px; border: 0; background: transparent; text-align: left; font-size: 14px; }
+.brow:hover { background: var(--accent-soft); }
+.brow .w { font-family: var(--serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brow .track { height: 8px; border-radius: 4px; background: var(--line); overflow: hidden; display: block; }
+.brow .fill { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+.brow .n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
+.occ .used { color: var(--accent); font-weight: 600; font-size: 12px; }
+.occ mark { background: var(--bar, #d9c3a5); color: inherit; border-radius: 3px; padding: 0 2px; }

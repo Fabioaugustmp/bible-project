@@ -826,3 +826,7 @@ média, baixa.
   Estado: concluída. Tamanho de .58em para .7em do texto (14 px com a leitura
   em 20 px). Conferido no desktop: números legíveis, sem sobreposição com o
   texto. Conferido em 375 px: 14 px, sem rolagem horizontal (João 3, KJV).
+
+### Depois da M10
+
+- **T123 — Painel da palavra (Strong) mais legível.** Estado: concluída (código; não testada no celular real). Cartão do topo com a palavra original, a transliteração e um sentido curto em português (ou em inglês, se não houver léxico em português, avisado na tela); barras proporcionais nas traduções em português e em inglês, com as seis primeiras e "Ver todas"; léxicos fechados, com a primeira linha, e o texto completo carregado só ao abrir; ocorrências com a palavra usada na versão em português destacada no versículo. Conferido no navegador: G1161 e G25 (ARA e KJV), 375 px sem rolagem horizontal. Pendente: Strong-PT (T107) para o significado completo em português.

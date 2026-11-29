@@ -1202,35 +1202,62 @@ async function showWord(strong, source = null, offset = 0, previous = null) {
   pendingView = { type: "word", strong };
   if (previous) data.occurrences = previous.concat(data.occurrences);
   const original = data.original[0]?.term;
+  const translit = data.original[0]?.translit;
   const langLabel = data.original_lang === "grc" ? "grego" : "hebraico";
+  const pt = data.translations.por;
+  const en = data.translations.eng;
 
-  const chips = (items, lang) => el("div", { class: "chips" }, items.map((item) => el("button", {
-    class: "chip", lang, title: `${Math.round(item.share * 100)}% das ocorrências · buscar este termo`,
-    onclick: () => { $("#q").value = item.term; showSearch(item.term); },
-  }, item.term, el("span", { class: "n" }, String(item.count)))));
+  // Barras proporcionais; mostra as 6 primeiras e "ver todas" (T-palavra, protótipo).
+  const LIMIT = 6;
+  const bars = (items, lang) => {
+    const max = Math.max(1, ...items.map((item) => item.count));
+    const row = (item) => el("button", {
+      class: "brow", lang, title: `${item.count} ocorrências · buscar este termo`,
+      onclick: () => { $("#q").value = item.term; showSearch(item.term); },
+    }, el("span", { class: "w" }, item.term),
+       el("span", { class: "track" }, el("span", { class: "fill", style: `width:${Math.round((item.count / max) * 100)}%` })),
+       el("span", { class: "n" }, String(item.count)));
+    const box = el("div", { class: "bars" });
+    const fill = (all) => box.replaceChildren(...all.map(row));
+    fill(items.slice(0, LIMIT));
+    if (items.length <= LIMIT) return box;
+    let open = false;
+    const toggle = el("button", { class: "more", onclick: () => {
+      open = !open; fill(open ? items : items.slice(0, LIMIT)); toggle.textContent = open ? "Mostrar menos" : `Ver todas (${items.length})`;
+    } }, `Ver todas (${items.length})`);
+    return [box, toggle];
+  };
 
+  // Léxicos recolhidos: nome e primeira linha; o texto completo carrega ao abrir.
   const lexicon = (entry) => {
     const body = el("div", { class: "t", lang: LANG[entry.lang] || null }, entry.excerpt);
     let loaded = entry.length <= entry.excerpt.length;
     return el("details", {
-      class: "fold", open: entry === data.lexicons[0],
+      class: "fold",
       ontoggle: async (event) => {
         if (!event.target.open || loaded) return;
         loaded = true;
         body.textContent = (await api("item", { kind: "entry", id: entry.id })).text;
       },
     }, el("summary", {}, kindTag(typeOf("dictionary", entry.abbr)), el("b", {}, entry.abbr),
-        el("span", { class: "range" }, entry.title || ""), badge(entry.lang)),
+        el("span", { class: "range" }, entry.title || ""), badge(entry.lang),
+        el("span", { class: "peek", lang: LANG[entry.lang] || null }, entry.excerpt.split("\n")[0])),
       body);
   };
-  // O primeiro léxico já vem aberto: carrega o texto inteiro dele.
-  queueMicrotask(() => document.querySelector("#panel-body details.fold[open]")?.dispatchEvent(new Event("toggle")));
 
+  // Ocorrências: a palavra usada na versão em português fica destacada no versículo.
+  const escapeRe = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const highlight = (text, words) => {
+    const list = [...new Set(words.filter(Boolean))].sort((a, b) => b.length - a.length);
+    if (!text || !list.length) return text;
+    const re = new RegExp(`(?<!\\p{L})(${list.map(escapeRe).join("|")})(?!\\p{L})`, "giu");
+    return text.split(re).map((part, index) => (index % 2 ? el("mark", {}, part) : part));
+  };
   const occurrence = (item) => el("button", {
-    class: "result", onclick: () => go({ book: item.book, chapter: item.chapter, verse: item.verse }),
+    class: "result occ", onclick: () => go({ book: item.book, chapter: item.chapter, verse: item.verse }),
   }, el("div", { class: "source" }, el("b", {}, refLabel(item.book, item.chapter, item.verse)),
-      item.used.length ? el("span", {}, "ARA: " + item.used.join(", ")) : null),
-    item.text ? el("div", { class: "t clamp2" }, item.text) : null);
+      item.used.length ? el("span", { class: "used" }, item.used.join(", ")) : null),
+    item.text ? el("div", { class: "t vt" }, highlight(item.text, item.used)) : null);
 
   const more = data.occurrences.length < data.total
     ? el("button", {
@@ -1244,18 +1271,27 @@ async function showWord(strong, source = null, offset = 0, previous = null) {
   const backVerse = state.verse
     ? el("button", { class: "link back", onclick: () => showVerse() }, `← ${refLabel(state.book, state.chapter, state.verse)}`)
     : null;
+  // Cartão do topo: palavra original, transliteração e sentido curto em português (ou inglês, se não houver).
+  const glossPt = pt.slice(0, 3).map((item) => item.term).join(", ");
+  const glossEn = en.slice(0, 3).map((item) => item.term).join(", ");
+  const card = el("div", { class: "wcard" },
+    original ? el("div", { class: "wcard-orig", lang: LANG[data.original_lang] }, original) : null,
+    translit ? el("div", { class: "wcard-tr" }, translit) : null,
+    el("div", { class: "wcard-gloss" },
+      el("div", { class: "label" }, pt.length ? "Significado em português" : "Traduções em inglês (sem léxico em português)"),
+      el("div", { class: "def", lang: pt.length ? "pt-BR" : "en" }, pt.length ? glossPt : glossEn),
+      el("div", { class: "src" }, pt.length
+        ? "Traduções mais frequentes com Strong. A definição do Strong-PT entra com T107."
+        : "Sem definição em português nesta base.")),
+    el("p", { class: "wcard-meta" }, `${data.total} versículos` +
+      (data.original[0] && data.original[0].count ? ` · ${data.original[0].count} palavras no texto original` : "")));
+
   openPanel("word", `${strong}${original ? " · " + original : ""}`,
     backVerse, backToSearch(),
-    original ? el("p", { class: "lemma", lang: LANG[data.original_lang] }, original,
-      el("span", { lang: "pt-BR" }, ` ${langLabel} · ${data.total} versículos` +
-        (data.original[0] && data.original[0].count ? ` · ${data.original[0].count} palavras no texto original` : ""))) : null,
-    // T118: o número de cada chip é de palavras nas traduções (não de versículos nem do texto original).
-    data.translations.por.length ? section("Como a Bíblia em português traduz", null,
-      el("p", { class: "group-note" }, "Número = vezes que a palavra aparece nas traduções em português com Strong."),
-      chips(data.translations.por, "pt-BR")) : null,
-    data.translations.eng.length ? section("Em inglês", null,
-      el("p", { class: "group-note" }, "Número = vezes que a palavra aparece somando as traduções em inglês com Strong."),
-      chips(data.translations.eng, "en")) : null,
+    card,
+    // Nos números de cada barra: palavras nas traduções com Strong (T118), não versículos.
+    pt.length ? section("Como a Bíblia em português traduz", null, bars(pt, "pt-BR")) : null,
+    en.length ? section("Em inglês", null, bars(en, "en")) : null,
     typedSection(data.lexicons.map((e) => typeOf("dictionary", e.abbr)), "Léxicos", data.lexicons.length,
       data.lexicons.length ? data.lexicons.map(lexicon) : el("p", { class: "empty" }, "Nenhum léxico legível tem este número.")),
     section("Ocorrências", data.total, data.occurrences.map(occurrence), more));

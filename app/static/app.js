@@ -1727,10 +1727,19 @@ function semanticTimedOut(query) {
       el("button", { class: "chip on", onclick: () => showSearch(query) }, "Tentar de novo")));
 }
 
+// Indicador de busca nos campos (cabeçalho e folha do celular): gira enquanto a busca por palavra corre.
+function setSearchBusy(on) {
+  for (const form of document.querySelectorAll("#search, .m-search")) {
+    form.classList.toggle("busy", on);
+    form.querySelector("input")?.setAttribute("aria-busy", String(on));
+  }
+}
+
 async function showSearch(query) {
   const token = ++searchToken;
   const mine = ++panelToken;  // T116
   const semanticStart = Date.now();
+  setSearchBusy(true);
   const semanticP = api("semantic", { q: query }).catch(() => ({ available: false, reason: "Não foi possível consultar a busca por sentido." }));
   const [data, strong] = await Promise.all([
     api("search", {
@@ -1742,11 +1751,12 @@ async function showSearch(query) {
       book: state.searchBook || "",
     }),
     state.searchStrong ? api("strong", { code: state.searchStrong }).catch(() => ({ error: "Não foi possível buscar este número Strong. Use G ou H seguido de números." })) : null,
-  ]);
+  ]).catch((error) => { setSearchBusy(false); throw error; });
   if (token !== searchToken || mine !== panelToken) return;
   const nothing = !Object.values(data.totals || {}).some((n) => n);
   const suggest = nothing && !state.searchStrong ? await api("suggest", { q: query }).catch(() => null) : null;
   if (token !== searchToken || mine !== panelToken) return;
+  setSearchBusy(false);
   const startedAt = semanticStart;
   state.lastSearch = { query, data, semantic: null, semanticState: "loading", startedAt, strong, suggest };
   renderSearch();

@@ -719,3 +719,16 @@ body.marks-off .v > sup::after { content: none; }
 .brow .n { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; }
 .occ .used { color: var(--accent); font-weight: 600; font-size: 12px; }
 .occ mark { background: var(--bar, #d9c3a5); color: inherit; border-radius: 3px; padding: 0 2px; }
+
+/* Indicador de busca no campo (cabeçalho e folha do celular): gira enquanto a busca corre. */
+.search, .m-search { position: relative; }
+.search.busy input, .m-search.busy input { padding-right: 40px; }
+.search.busy::after, .m-search.busy::after {
+  content: ""; position: absolute; right: 13px; top: 50%; width: 16px; height: 16px; margin-top: -8px;
+  border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%;
+  animation: spin .8s linear infinite; pointer-events: none;
+}
+.m-search.busy::after { right: 92px; }
+@media (prefers-reduced-motion: reduce) {
+  .search.busy::after, .m-search.busy::after { animation-duration: 2.4s; }
+}

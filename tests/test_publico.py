@@ -1,10 +1,12 @@
 """Publicação atrás do túnel da Cloudflare (D034): código de acesso em todo pedido e origem https."""
 import http.client
+import json
 import sys
 import threading
 import unittest
 from http.server import ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlencode
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "app"))
 
@@ -90,6 +92,55 @@ class Codigo(unittest.TestCase):
     def test_api_tambem_exige_codigo(self):
         status, _, _ = self.get("/api/library")
         self.assertEqual(status, 403)
+
+    def test_manifesto_e_icones_sao_publicos(self):
+        status, headers, body = self.get("/manifest.webmanifest")
+        self.assertEqual(status, 200)
+        self.assertEqual(headers["Content-Type"], "application/manifest+json")
+        for icon in json.loads(body)["icons"] + [{"src": "icons/apple-touch-icon.png"}]:
+            self.assertIn("/" + icon["src"], server.PUBLIC_FILES)
+            status, _, data = self.get("/" + icon["src"])
+            self.assertEqual(status, 200)
+            self.assertTrue(data.startswith(b"\x89PNG"))
+
+    def test_o_resto_continua_fechado(self):
+        for path in ("/app.js", "/sw.js", "/offline.html", "/icons/../app.js", "/icons/..%2fapp.js",
+                     "/manifest.webmanifest/../index.html", "/api/user/export"):
+            self.assertEqual(self.get(path)[0], 403, path)
+
+    def test_sem_codigo_mostra_a_tela_de_entrada(self):
+        for path in ("/", "/index.html", "/entrar"):
+            status, _, body = self.get(path)
+            self.assertEqual(status, 403)
+            self.assertIn(b'action="/entrar"', body)
+        self.assertNotIn(b"<form", self.get("/api/library")[2])
+
+    def post_code(self, code, origin=ORIGIN):
+        saved = userdata.ALLOWED_HOSTS, userdata.PUBLIC_ORIGINS
+        userdata.ALLOWED_HOSTS, userdata.PUBLIC_ORIGINS = {HOST}, {ORIGIN}
+        conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            conn.request("POST", "/entrar", urlencode({"codigo": code}), {"Host": HOST, "Origin": origin})
+            resp = conn.getresponse()
+            return resp.status, dict(resp.getheaders()), resp.read()
+        finally:
+            conn.close()
+            userdata.ALLOWED_HOSTS, userdata.PUBLIC_ORIGINS = saved
+
+    def test_entrar_com_codigo_certo(self):
+        status, headers, _ = self.post_code(f" {SECRET} ")
+        self.assertEqual((status, headers["Location"]), (303, "/"))
+        for part in (f"bp_t={SECRET}", "HttpOnly", "Secure", "SameSite=Strict"):
+            self.assertIn(part, headers["Set-Cookie"])
+
+    def test_entrar_com_codigo_errado_ou_outra_origem(self):
+        status, headers, body = self.post_code("outro-codigo")
+        self.assertEqual(status, 403)
+        self.assertNotIn("Set-Cookie", headers)
+        self.assertIn("Código incorreto".encode(), body)
+        status, headers, _ = self.post_code(SECRET, "https://evil.example")
+        self.assertEqual(status, 403)
+        self.assertNotIn("Set-Cookie", headers)
 
 
 if __name__ == "__main__":

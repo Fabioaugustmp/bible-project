@@ -27,6 +27,12 @@ from xrefs import ranked as ranked_xrefs
 
 ROOT = Path(__file__).resolve().parent
 STATIC = ROOT / "static"
+# Servidos sem código (D042): o sistema os pede ao instalar o app, às vezes sem cookie. Não têm dados.
+PUBLIC_FILES = {
+    "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png",
+    "/icons/maskable-512.png", "/icons/apple-touch-icon.png",
+}
+LOGIN_PAGE = ROOT / "login.html"
 # Pasta de dados: a padrão é data/ do projeto; o contêiner aponta BIBLE_DATA_DIR para o volume.
 DATA_DIR = Path(os.environ.get("BIBLE_DATA_DIR", ROOT.parent / "data"))
 DB_PATH = DATA_DIR / "library.db"
@@ -795,19 +801,46 @@ class Handler(BaseHTTPRequestHandler):
         if not PUBLIC and self.client_address[0] in LOCAL_ADDRESSES:
             return True
         if token_ok(parse_qs(url.query).get("t", [""])[0]):
-            secure = "; Secure" if PUBLIC else ""
-            self.send_response(302)
-            self.send_header("Set-Cookie", f"bp_t={TOKEN}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000{secure}")
-            self.send_header("Location", "/")
-            self.send_header("Content-Length", "0")
-            self.end_headers()
+            self.enter()
             return False
         cookies = [part.strip() for part in self.headers.get("Cookie", "").split(";")]
         if TOKEN and any(part.startswith("bp_t=") and token_ok(part[len("bp_t="):]) for part in cookies):
             return True
+        if self.command == "GET" and url.path in ("/", "/index.html", "/entrar"):
+            self.login()
+            return False
         self.send(403, "Acesso negado. Abra o endereço completo com o código de acesso mostrado no computador.".encode("utf-8"),
                   "text/plain; charset=utf-8")
         return False
+
+    def enter(self):
+        """Grava o cookie do código e abre o app."""
+        secure = "; Secure" if PUBLIC else ""
+        self.send_response(303 if self.command == "POST" else 302)
+        self.send_header("Set-Cookie", f"bp_t={TOKEN}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000{secure}")
+        self.send_header("Location", "/")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def login(self, error=""):
+        """Tela para digitar o código (D042): o app instalado não tem barra de endereço."""
+        page = LOGIN_PAGE.read_text(encoding="utf-8").replace("<!--erro-->", error)
+        self.send(403, page.encode("utf-8"), "text/html; charset=utf-8")
+
+    def login_post(self):
+        if not userdata.check_origin(self.headers):
+            return self.send_json(403, {"error": "origem não permitida"})
+        try:
+            length = int(self.headers.get("Content-Length", 0))
+            if not 0 <= length <= 2000:
+                return self.send_json(413, {"error": "pedido grande demais"})
+            form = parse_qs(self.rfile.read(length).decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            return self.send_json(400, {"error": "pedido inválido"})
+        if token_ok(form.get("codigo", [""])[0].strip()):
+            return self.enter()
+        return self.login("Código incorreto. Confira e tente de novo.")
 
     def log_message(self, fmt, *args):
         if args and str(args[1]) != "200":
@@ -885,6 +918,8 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         """Escrita nas notas (T40): só com Origin e Host deste app; grava só em data/user.db."""
         url = urlparse(self.path)
+        if url.path == "/entrar" and (LAN or PUBLIC):
+            return self.login_post()
         if not self.gate(url):
             return
         if not url.path.startswith("/api/user/"):
@@ -915,7 +950,13 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         url = urlparse(self.path)
-        if not self.gate(url):
+        if url.path not in PUBLIC_FILES and not self.gate(url):
+            return
+        if url.path == "/entrar":   # recarregar a tela de erro, ou voltar a ela
+            self.send_response(302)
+            self.send_header("Location", "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
             return
         if url.path.startswith("/api/user/"):
             return self.user_get(url)
@@ -941,6 +982,8 @@ class Handler(BaseHTTPRequestHandler):
         mime = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         if target.suffix == ".js":
             mime = "text/javascript"
+        elif target.suffix == ".webmanifest":
+            mime = "application/manifest+json"
         if mime.startswith("text/"):
             mime += "; charset=utf-8"
         self.send(200, target.read_bytes(), mime)

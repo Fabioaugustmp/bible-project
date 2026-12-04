@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Biblioteca Bíblica</title>
+  <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
+  <link rel="icon" type="image/png" href="/icons/icon-192.png">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Bíblia">
+  <style>
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; background: #faf7f1; color: #23201b;
+      font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color-scheme: light dark; }
+    main { width: min(340px, calc(100% - 48px)); text-align: center; }
+    h1 { font-size: 22px; margin: 12px 0 4px; }
+    p { margin: 4px 0 16px; }
+    button, input { box-sizing: border-box; width: 100%; min-height: 48px; border-radius: 10px; font: inherit; }
+    button { border: 0; background: #8a4b1f; color: #fff; font-weight: 600; }
+    @media (prefers-color-scheme: dark) { body { background: #17181a; color: #e6e1d7; } button { background: #e0a574; color: #17181a; } }
+    input { margin-bottom: 12px; padding: 0 12px; border: 1px solid #6f685d; }
+    img { border-radius: 18px; }
+    label { display: block; margin-bottom: 8px; }
+    .erro { color: #b2384a; min-height: 1.5em; margin: 0 0 8px; }
+    @media (prefers-color-scheme: dark) { .erro { color: #f09aa6; } }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/icons/icon-192.png" width="84" height="84" alt="">
+    <h1>Biblioteca Bíblica</h1>
+    <form method="post" action="/entrar">
+      <label for="codigo">Digite o código de acesso</label>
+      <p class="erro" role="alert"><!--erro--></p>
+      <input id="codigo" name="codigo" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+      <button type="submit">Entrar</button>
+    </form>
+  </main>
+</body>
+</html>

@@ -254,3 +254,14 @@ de publicar o texto integral, confira a licença de cada módulo (T52).
   rodam com `python -m unittest discover -s tests` fora do contêiner.
 - O contêiner `embed` usa CPU. A busca por sentido fica mais lenta que na GPU.
 - **Estado da verificação:** a imagem `web` foi construída e testada (biblioteca, passagem, busca, escrita com Origin, rejeição de Host estranho com 403, e o aviso de sentido sem o serviço). A imagem `embed` **não foi construída** nesta máquina: o `pip` dentro do contêiner falhou com erro de SSL ao baixar pacotes de `files.pythonhosted.org`, enquanto o host alcança esse endereço. Isso costuma ser o MTU da rede do Docker Desktop. Se acontecer de novo, ajuste o MTU no Docker ou construa a imagem em outra máquina, e depois rode `docker compose --profile semantic up -d`.
+
+## Instalar no celular (D042)
+
+Exige o endereço https já publicado.
+
+- **Android (Chrome):** abra o endereço, digite o código, toque em ⋮ e em "Instalar app" ou
+  "Adicionar à tela inicial".
+- **iPhone (Safari):** abra o endereço, toque em Compartilhar e em "Adicionar à Tela de Início".
+  Abra pelo ícone e digite o código; ele pode ser pedido de novo, mesmo que já tenha entrado no Safari.
+
+Sem internet, o app mostra só um aviso.

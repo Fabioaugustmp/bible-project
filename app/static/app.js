@@ -2676,7 +2676,7 @@ function buildStudy(data, pinned) {
     el("div", { class: "note-actions" },
       el("button", { class: "link", onclick: () => openStudies() }, "← Meus estudos"),
       ...(pinned ? [] : [el("button", { class: "link", onclick: () => { closeStudies(); pinStudy(study.id); } }, "Abrir ao lado")]),
-      el("a", { href: `/api/user/study/export?id=${study.id}`, class: "link" }, "Exportar em Markdown"),
+      el("a", { href: `/api/user/study/export?id=${study.id}`, download: "estudo.md", class: "link" }, "Exportar em Markdown"),
       el("button", { class: "link", onclick: async () => {
         if (!confirm("Mover este estudo para a lixeira?")) return;
         try { await userWrite("study/delete", { id: study.id }); unpinStudies(study.id); if (overlayStudyId === study.id) renderStudyList(); } catch (error) { fail(error); }
@@ -2790,7 +2790,7 @@ function notesTab(book, chapter, verse, notes, backlinks = []) {
       el("button", { class: "link", onclick: () => addToStudy(book, chapter, verse) }, "Adicionar ao estudo mais recente"))),
     rows.length ? rows : el("p", { class: "empty" }, "Nenhuma nota neste versículo ainda."),
     backlinkSection(backlinks),
-    el("p", { class: "group-note" }, el("a", { href: "/api/user/export", class: "link" }, "Exportar em Markdown"), " · ", el("a", { href: "/api/user/export.docx", class: "link" }, "Exportar em Word")),
+    el("p", { class: "group-note" }, el("a", { href: "/api/user/export", download: "notas.md", class: "link" }, "Exportar em Markdown"), " · ", el("a", { href: "/api/user/export.docx", download: "notas.docx", class: "link" }, "Exportar em Word")),
   ];
 }
 
@@ -2980,3 +2980,18 @@ init().catch((error) => {
   console.error(error);
   $("#text").replaceChildren(el("p", { class: "empty" }, "Não foi possível carregar a biblioteca."));
 });
+
+// App instalado (D042): o service worker só mostra um aviso quando não há conexão.
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch((error) => console.warn("sw.js não registrado:", error));
+}
+
+// A cor da barra do sistema acompanha o tema, inclusive o escolhido no app.
+function syncThemeColor() {
+  const color = getComputedStyle(document.documentElement).getPropertyValue("--surface").trim();
+  if (color) $("meta[name=theme-color]").content = color;
+}
+syncThemeColor();
+window.addEventListener("load", syncThemeColor);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", syncThemeColor);
+new MutationObserver(syncThemeColor).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });

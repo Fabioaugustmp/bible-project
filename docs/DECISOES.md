@@ -696,3 +696,13 @@ interface, não de dados.
 **Limites:** esta decisão vale enquanto o acesso for só do dono. Se o código for compartilhado com outras pessoas, ou o site for aberto ao público, a decisão deve ser revista antes (retirar os módulos sem licença clara ou obter autorização). A conferência de licença por módulo (T52) continua pendente, mas deixa de bloquear o uso atual.
 
 **Revê:** nada. Complementa D034 e D040.
+
+## D042 — PWA nível 1: instalável, sem conteúdo guardado no aparelho · 2026-12-03
+
+**Decisão (do usuário):** o app pode ser instalado no Android e no iPhone. O service worker (`sw.js`) guarda só a página de aviso `offline.html`, mostrada quando a rede falha ou o servidor responde 5xx ao abrir o app. Interface, API, notas e textos continuam vindo sempre do servidor. Manifesto e ícones são públicos (não têm dados); o resto continua exigindo o código. Sem código, `/` e `/index.html` respondem 403 com uma tela de entrada, que envia o código por POST a `/entrar`, com conferência de origem, e grava o mesmo cookie do D034.
+
+**Motivo:** o app instalado no iPhone não recebe o cookie do Safari e não tem barra de endereço para o `?t=`. O POST tira o código da URL e dos registros. Sem cache da interface não há versão antiga presa nem mistura de versões.
+
+**Limites:** sem internet, só aparece o aviso. O PWA completo exige HTTPS (ou localhost); o `--lan` por http não o oferece. Não há limite de tentativas na tela de entrada, como já não havia no `?t=`; a proteção é o tamanho do código. A tela de entrada e os ícones revelam o nome do app a quem não tem o código.
+
+**Revê:** nada. Complementa D034.

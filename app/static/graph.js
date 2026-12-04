@@ -97,14 +97,67 @@ function overlaps(a, b) {
 
 // Componente: desenha o grafo de um versículo e permite recentrar e voltar.
 // `api`, `label` e `preview` vêm de app.js (para não duplicar código).
-export function xrefGraph({ book, chapter, verse }, { api, label, preview, hidePreview, open, maxWidth = 640, aspect = 0.8, full = false }) {
+export function xrefGraph({ book, chapter, verse }, { api, label, preview, hidePreview, passage, open, maxWidth = 640, aspect = 0.8, full = false }) {
   const root = document.createElement("div");
   root.className = full ? "xgraph full" : "xgraph";
   const history = [];
   let current = { book, chapter, verse };
 
+  // T125: no toque não há hover; o toque abre um cartão. A escolha é por evento, porque um
+  // tablet pode ter mouse. Os eventos de mouse imitados depois do toque não passam por aqui.
+  let pointer = "mouse";
+  const notePointer = (event) => { pointer = event.pointerType || "mouse"; };
+  root.addEventListener("pointerover", notePointer, true);
+  root.addEventListener("pointerdown", notePointer, true);
+  root.addEventListener("keydown", () => { pointer = "mouse"; }, true);
+  const hovering = () => pointer === "mouse";
+
+  const card = document.createElement("div");
+  card.className = "xg-card";
+  card.setAttribute("role", "region");
+  card.setAttribute("aria-label", "Versículo tocado");
+  let cardFor = null;
+
+  function closeCard() {
+    cardFor?.classList.remove("picked");
+    cardFor = null;
+    card.remove();
+  }
+
+  async function openCard(g, item, recenter) {
+    closeCard();
+    hidePreview();
+    cardFor = g;
+    g.classList.add("picked");
+    const button = (className, text, action) => {
+      const node = document.createElement("button");
+      node.className = className;
+      node.textContent = text;
+      node.addEventListener("click", action);
+      return node;
+    };
+    const ref = { book: item.book, chapter: item.chapter, verse: item.verse };
+    const close = button("xg-card-close", "×", closeCard);
+    close.setAttribute("aria-label", "Fechar versículo");
+    const body = document.createElement("div");
+    body.className = "xg-card-body";
+    body.setAttribute("aria-live", "polite");
+    body.textContent = `${item.text}: carregando…`;
+    const actions = document.createElement("div");
+    actions.className = "xg-card-actions";
+    if (!item.center) actions.append(button("chip", "Centralizar aqui", recenter));
+    actions.append(button("chip", "Abrir no leitor", () => open(ref)));
+    card.replaceChildren(close, body, actions);
+    root.append(card);
+    const content = await passage(g.dataset).catch(() => null);
+    if (cardFor !== g) return;
+    if (content) body.replaceChildren(...content);
+    else body.textContent = `Não foi possível carregar ${item.text}.`;
+  }
+
   async function draw(center) {
     current = center;
+    closeCard();
     root.setAttribute("aria-busy", "true");
     const data = await api("xref-graph", center);
     root.removeAttribute("aria-busy");
@@ -140,13 +193,13 @@ export function xrefGraph({ book, chapter, verse }, { api, label, preview, hideP
         if (item.center) open(current);
         else { history.push(current); draw({ book: item.book, chapter: item.chapter, verse: item.verse }); }
       };
-      g.addEventListener("click", activate);
+      g.addEventListener("click", () => (hovering() ? activate() : openCard(g, item, activate)));
       g.addEventListener("keydown", (event) => {
         if (event.key === "Enter" || event.key === " ") { event.preventDefault(); activate(); }
       });
-      g.addEventListener("mouseenter", () => preview(g));
+      g.addEventListener("mouseenter", () => { if (hovering()) preview(g); });
       g.addEventListener("mouseleave", hidePreview);
-      g.addEventListener("focus", () => preview(g));
+      g.addEventListener("focus", () => { if (hovering()) preview(g); });
       g.addEventListener("blur", hidePreview);
       return g;
     });
@@ -178,7 +231,8 @@ export function xrefGraph({ book, chapter, verse }, { api, label, preview, hideP
     bar.append(openLink);
     const key = document.createElement("span");
     key.className = "xg-key";
-    key.innerHTML = '<i class="ot"></i>Antigo Testamento <i class="nt"></i>Novo Testamento · maior = mais ligado · clique recentra';
+    key.innerHTML = '<i class="ot"></i>Antigo Testamento <i class="nt"></i>Novo Testamento · maior = mais ligado · '
+      + (matchMedia("(pointer: coarse)").matches ? "toque para ler o versículo" : "clique recentra");
     bar.append(key);
     if (isolated.length) {
       const note = document.createElement("span");

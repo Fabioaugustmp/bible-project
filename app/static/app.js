@@ -557,31 +557,37 @@ function linked(text, refs = []) {
 const passageCache = new Map();
 let previewFor = null;
 
-async function showPreview(anchor) {
-  const d = anchor.dataset;
+// Conteúdo da prévia (referência e texto na versão aberta); null se não deu para carregar.
+async function passageContent(d) {
   const key = `${state.module}:${d.book}.${d.chapter}.${d.verse}-${d.toChapter}.${d.toVerse}`;
-  previewFor = anchor;
   if (!passageCache.has(key)) {
     passageCache.set(key, api("passage", {
       module: state.module, book: d.book, chapter: d.chapter, verse: d.verse,
       to_chapter: d.toChapter, to_verse: d.toVerse,
-    }).catch(() => null));
+    }).catch(() => { passageCache.delete(key); return null; }));
   }
   const data = await passageCache.get(key);
-  if (previewFor !== anchor || !data) return;
+  if (!data) return null;
   const module = state.bibles.find((m) => m.id === state.module);
   const book = Number(d.book);
   const range = Number(d.toChapter) === Number(d.chapter) && Number(d.toVerse) === Number(d.verse)
     ? refLabel(book, Number(d.chapter), Number(d.verse))
     : `${refLabel(book, Number(d.chapter), Number(d.verse))}–${Number(d.toChapter) === Number(d.chapter) ? d.toVerse : d.toChapter + ":" + d.toVerse}`;
-  const box = $("#preview");
-  box.replaceChildren(
+  return [
     el("div", { class: "source" }, el("b", {}, range), el("span", {}, module.abbr)),
     data.verses.length
       ? el("div", { class: "t", lang: LANG[module.lang] || null },
           data.verses.map((v, i) => [i ? " " : null, el("sup", {}, String(v.verse)), v.text]))
       : el("p", { class: "empty" }, `${module.abbr} não tem este trecho.`),
-    ...(data.more ? [el("div", { class: "origin" }, `Trecho mais longo: ${tap} para ler.`)] : []));
+    ...(data.more ? [el("div", { class: "origin" }, `Trecho mais longo: ${tap} para ler.`)] : [])];
+}
+
+async function showPreview(anchor) {
+  previewFor = anchor;
+  const content = await passageContent(anchor.dataset);
+  if (previewFor !== anchor || !content) return;
+  const box = $("#preview");
+  box.replaceChildren(...content);
   box.hidden = false;
   const rect = anchor.getBoundingClientRect();
   const width = Math.min(360, innerWidth - 24);
@@ -1144,6 +1150,7 @@ async function showVerse(ref = null) {
         label: (b, c, v) => `${bookOf(b).abbr} ${c}:${v}`,
         preview: showPreview,
         hidePreview,
+        passage: passageContent,
         open: (ref) => go(ref),
       })
     : null;
@@ -2124,6 +2131,7 @@ function openGraphFull(center) {
     api, label,
     preview: showPreview,
     hidePreview,
+    passage: passageContent,
     open: (ref) => { closeGraphFull(); go(ref); },
     maxWidth: 1200, aspect, full: true,
   }));

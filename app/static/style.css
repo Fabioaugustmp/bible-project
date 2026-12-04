@@ -355,6 +355,19 @@ i.kind {
 .xg-node text { font: 600 11px var(--sans); fill: var(--ink); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
 .xg-node:hover circle, .xg-node:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
 .xg-node:focus-visible text { fill: var(--accent); }
+.xg-node.picked circle { stroke: var(--accent); stroke-width: 3; }
+/* Cartão do versículo tocado (T125): fica no pé da área visível, no painel e em tela cheia. */
+.xg-card {
+  position: sticky; bottom: 0; z-index: 2; box-sizing: border-box; max-width: 640px; margin: 8px auto 0;
+  padding: 12px 56px calc(12px + env(safe-area-inset-bottom)) 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 4px 24px rgb(0 0 0 / .18);
+}
+.xg-card-body { max-height: 30vh; overflow: auto; }
+.xg-card .t { font: 1.05rem/1.55 var(--serif); }
+.xg-card sup { font: 600 .6em var(--sans); color: var(--accent); margin-right: .25em; }
+.xg-card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.xg-card-actions .chip { min-height: 44px; padding: 0 16px; }
+.xg-card-close { position: absolute; top: 4px; right: 4px; width: 44px; height: 44px; padding: 0; border: 0; background: transparent; color: var(--muted); font-size: 22px; }
 .xg-legend { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; margin: 6px 0 4px; font-size: 12px; }
 .xg-key { color: var(--muted); }
 .xg-key i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin: 0 4px 0 2px; vertical-align: -1px; }
